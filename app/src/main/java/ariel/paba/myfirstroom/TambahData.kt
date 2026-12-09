@@ -1,20 +1,41 @@
 package ariel.paba.myfirstroom
 
 import android.os.Bundle
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
+import ariel.paba.myfirstroom.database.Note
+import ariel.paba.myfirstroom.database.NoteRoomDatabase
+import ariel.paba.myfirstroom.databinding.ActivityTambahDataBinding
+import ariel.paba.myfirstroom.helper.DateHelper.getCurrentDate
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.withContext
 
 class TambahData : AppCompatActivity() {
+    private lateinit var binding: ActivityTambahDataBinding
+
+    val DB = NoteRoomDatabase.getDatabase(context = this)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        setContentView(R.layout.activity_tambah_data)
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
-            insets
+        binding = ActivityTambahDataBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        var tanggal: String = getCurrentDate()
+        binding.btnTambah.setOnClickListener {
+            CoroutineScope(context = Dispatchers.IO).async {
+                DB.noteDao().insert(
+                    Note(
+                        id = 0,
+                        judul = binding.etJudul.text.toString(),
+                        deskripsi = binding.etDeskripsi.text.toString(),
+                        tanggal = tanggal
+                    )
+                )
+                withContext(Dispatchers.Main) {
+                    finish()
+                }
+            }
         }
     }
 }
