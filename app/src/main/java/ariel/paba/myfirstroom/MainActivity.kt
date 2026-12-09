@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.widget.doOnTextChanged
 import androidx.recyclerview.widget.LinearLayoutManager
 import ariel.paba.myfirstroom.adapter.adapterNote
 import ariel.paba.myfirstroom.database.Note
@@ -51,6 +52,23 @@ class MainActivity : AppCompatActivity() {
 
         binding.fabAdd.setOnClickListener {
             startActivity(Intent(this, TambahData::class.java))
+        }
+
+        binding.etSearch.doOnTextChanged { text, start, before, count ->
+            val filter = text?.toString().orEmpty().trim()
+            val hasilFilter = if (filter.isEmpty()) {
+                arNote
+            } else {
+                arNote.filter { item ->
+                    item.judul.orEmpty().contains(
+                        other = filter,
+                        ignoreCase = true) ||
+                            item.deskripsi.orEmpty().contains(
+                                other = filter,
+                                ignoreCase = true)
+                }
+            }
+            adapterN.isiData(hasilFilter)
         }
     }
 
